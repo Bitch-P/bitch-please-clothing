@@ -1,4 +1,4 @@
-
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import PrintButton from "./printButton";
@@ -31,11 +31,11 @@ type Receipt = {
   items: ReceiptItem[];
 };
 
-export default async function ReceiptPage({
-  params,
-}: {
+type Props = {
   params: Promise<{ token: string }>;
-}) {
+};
+
+async function ReceiptContent({ params }: Props) {
   const { token } = await params;
 
   // Validate the receipt token before querying Supabase.
@@ -365,5 +365,19 @@ export default async function ReceiptPage({
         }
       `}</style>
     </main>
+  );
+}
+
+export default function ReceiptPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#F4EBD9] px-5 py-12 text-[#14213D]">
+          <p className="mx-auto max-w-2xl text-center">Loading receipt...</p>
+        </main>
+      }
+    >
+      <ReceiptContent params={params} />
+    </Suspense>
   );
 }
