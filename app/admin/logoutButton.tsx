@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function LogoutButton() {
+export default function logoutButton() {
   const router = useRouter();
 
   async function handleLogout() {
