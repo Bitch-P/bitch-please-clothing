@@ -1,4 +1,4 @@
-
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +8,7 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function ProductPage({ params }: Props) {
+async function ProductContent({ params }: Props) {
   const { id } = await params;
 
   const supabase = await createClient();
@@ -151,5 +151,19 @@ export default async function ProductPage({ params }: Props) {
       </footer>
 
     </main>
+  );
+}
+
+export default function ProductPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#F4EBD9] px-5 py-12 text-[#14213D]">
+          <p className="mx-auto max-w-2xl text-center">Loading product...</p>
+        </main>
+      }
+    >
+      <ProductContent params={params} />
+    </Suspense>
   );
 }
