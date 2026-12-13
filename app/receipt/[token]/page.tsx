@@ -1,7 +1,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
-import PrintButton from "./PrintButton";
+import PrintButton from "./printButton";
 
 type ReceiptItem = {
   product_name: string;
