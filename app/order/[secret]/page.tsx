@@ -1,4 +1,4 @@
-
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -31,7 +31,7 @@ type Order = {
   items: OrderItem[];
 };
 
-export default async function OrderTrackingPage({ params }: Props) {
+async function OrderTrackingContent({ params }: Props) {
   const { secret } = await params;
 
   // Order access tokens must be UUIDs.
@@ -63,7 +63,8 @@ export default async function OrderTrackingPage({ params }: Props) {
     rejected: "Rejected",
     completed: "Completed",
   };
-const whatsappMessage = `Hello BITCH PLEASE CLOTHING, I would like to enquire about my order.
+
+  const whatsappMessage = `Hello BITCH PLEASE CLOTHING, I would like to enquire about my order.
 
 Customer: ${order.customer_name}
 Order Number: #${order.order_number}
@@ -71,9 +72,9 @@ Order Total: GH₵ ${Number(order.total).toFixed(2)}
 
 Thank you.`;
 
-const whatsappUrl = `https://wa.me/233247408573?text=${encodeURIComponent(
-  whatsappMessage
-)}`;
+  const whatsappUrl = `https://wa.me/233247408573?text=${encodeURIComponent(
+    whatsappMessage
+  )}`;
 
   return (
     <main className="min-h-screen bg-[#F4EBD9] px-5 py-12 text-[#14213D]">
@@ -192,14 +193,15 @@ const whatsappUrl = `https://wa.me/233247408573?text=${encodeURIComponent(
               View Official Receipt
             </Link>
           )}
+
           <a
-  href={whatsappUrl}
-  target="_blank"
-  rel="noopener noreferrer"
-  className="mt-4 block rounded-lg bg-[#25D366] px-5 py-4 text-center font-semibold text-white hover:bg-[#1DA851]"
->
-  Contact Us on WhatsApp
-</a>
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 block rounded-lg bg-[#25D366] px-5 py-4 text-center font-semibold text-white hover:bg-[#1DA851]"
+          >
+            Contact Us on WhatsApp
+          </a>
 
           <p className="mt-8 text-center text-xs text-gray-500">
             Thank you for shopping with BITCH PLEASE CLOTHING.
@@ -208,5 +210,21 @@ const whatsappUrl = `https://wa.me/233247408573?text=${encodeURIComponent(
         </div>
       </div>
     </main>
+  );
+}
+
+export default function OrderTrackingPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#F4EBD9] px-5 py-12 text-[#14213D]">
+          <p className="mx-auto max-w-2xl text-center">
+            Loading your order...
+          </p>
+        </main>
+      }
+    >
+      <OrderTrackingContent params={params} />
+    </Suspense>
   );
 }
